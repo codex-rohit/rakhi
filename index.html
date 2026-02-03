@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Bakrid</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body,html{width:100%;height:100%;overflow:hidden;background:#020617;color:#fff}
+.screen{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity 1s ease}
+.hidden{opacity:0;pointer-events:none}
+
+/* Landing */
+#landing{
+background:linear-gradient(120deg,#020617,#0f172a,#020617);
+animation:bgmove 6s infinite alternate;
+text-align:center;
+}
+@keyframes bgmove{
+0%{background-position:0% 50%}
+100%{background-position:100% 50%}
+}
+#landing h1{
+font-size:2rem;
+margin-bottom:30px;
+text-shadow:0 0 20px #38bdf8;
+}
+#revealBtn{
+padding:15px 40px;
+font-size:1.2rem;
+border:none;
+border-radius:40px;
+cursor:pointer;
+color:#fff;
+background:#16a34a;
+box-shadow:0 0 20px #22c55e;
+animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+0%{transform:scale(1)}
+50%{transform:scale(1.08)}
+100%{transform:scale(1)}
+}
+
+/* Main */
+#main{
+background:radial-gradient(circle at top,#020617,#020617);
+text-align:center;
+padding:20px;
+}
+#main h1{
+font-size:2.5rem;
+margin-bottom:15px;
+color:#38bdf8;
+text-shadow:0 0 25px #38bdf8;
+animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+from{text-shadow:0 0 15px #38bdf8}
+to{text-shadow:0 0 35px #38bdf8}
+}
+#gif{
+width:80%;
+max-width:300px;
+border-radius:20px;
+box-shadow:0 0 25px #38bdf8;
+animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+0%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
+100%{transform:translateY(0)}
+}
+#greeting{
+margin:20px 0;
+font-size:1.1rem;
+}
+#greeting span{
+color:#22c55e;
+font-weight:bold;
+animation:glowName 1.5s infinite alternate;
+}
+@keyframes glowName{
+from{text-shadow:0 0 10px #22c55e}
+to{text-shadow:0 0 25px #22c55e}
+}
+.inputs{
+display:flex;
+flex-direction:column;
+gap:10px;
+margin-bottom:20px;
+}
+.inputs input{
+padding:12px;
+border-radius:10px;
+border:none;
+font-size:1rem;
+}
+#share{
+padding:14px;
+border-radius:30px;
+background:#25D366;
+color:#fff;
+font-size:1.1rem;
+border:none;
+cursor:pointer;
+box-shadow:0 0 20px #25D366;
+}
+
+/* Emojis */
+.emoji{
+position:fixed;
+top:-10%;
+font-size:24px;
+animation:fall linear infinite;
+}
+@keyframes fall{
+to{transform:translateY(120vh)}
+} </style>
+
+</head>
+<body>
+
+<div id="landing" class="screen">
+<h1>Special Bakrid message waiting for you</h1>
+<button id="revealBtn">Click to Reveal</button>
+</div>
+
+<div id="main" class="screen hidden">
+<h1>Happy Bakrid</h1>
+<img id="gif" src="bakrid.gif" alt="Bakrid">
+<div id="greeting"><span id="nameText">Someone</span> ki taraf se: <span id="msgText">Eid-ul-Adha Mubarak! Allah aapki zindagi me sukoon aur barkat de 🌙</span></div>
+
+<div class="inputs">
+<input id="nameInput" placeholder="Enter your name">
+<input id="msgInput" placeholder="Type your message">
+</div>
+
+<button id="share">Share on WhatsApp</button>
+
+</div>
+
+<audio id="music" src="bakrid.mp3" loop></audio>
+
+<script>
+const landing=document.getElementById('landing');
+const main=document.getElementById('main');
+const btn=document.getElementById('revealBtn');
+const music=document.getElementById('music');
+
+const nameInput=document.getElementById('nameInput');
+const msgInput=document.getElementById('msgInput');
+const nameText=document.getElementById('nameText');
+const msgText=document.getElementById('msgText');
+
+const params=new URLSearchParams(window.location.search);
+const pname=params.get('name')||'Someone';
+const pmsg=params.get('msg')||'Eid-ul-Adha Mubarak! Allah aapki zindagi me sukoon aur barkat de 🌙';
+
+nameInput.value=pname;
+msgInput.value=pmsg;
+nameText.textContent=pname;
+msgText.textContent=pmsg;
+
+nameInput.oninput=()=>nameText.textContent=nameInput.value||'Someone';
+msgInput.oninput=()=>msgText.textContent=msgInput.value||pmsg;
+
+btn.onclick=()=>{
+landing.classList.add('hidden');
+main.classList.remove('hidden');
+music.play();
+startEmojis();
+};
+
+document.getElementById('share').onclick=()=>{
+const text=`${nameInput.value||'Someone'} ki taraf se: ${msgInput.value} ${location.origin+location.pathname}?name=${encodeURIComponent(nameInput.value)}&msg=${encodeURIComponent(msgInput.value)}`;
+window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+};
+
+function startEmojis(){
+const emojis=["🌙","🕌","✨","🐐"];
+setInterval(()=>{
+const e=document.createElement('div');
+e.className='emoji';
+e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+e.style.left=Math.random()*100+'%';
+e.style.animationDuration=3+Math.random()*3+'s';
+document.body.appendChild(e);
+setTimeout(()=>e.remove(),6000);
+},300);
+}
+</script>
+
+</body>
+</html>
